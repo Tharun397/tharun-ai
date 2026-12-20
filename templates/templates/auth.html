@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tharun AI - Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 420px;
+            background: #1c2738;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 35px #0005;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 30px;
+            font-weight: bold;
+            color: #60a5fa;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #aab7c8;
+            margin-bottom: 25px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 25px;
+            background: #101827;
+            border-radius: 8px;
+            padding: 5px;
+        }
+
+        .tabs button {
+            width: 50%;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .tabs button.active {
+            background: #2563eb;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #dbeafe;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            background: #101827;
+            border: 1px solid #37465c;
+            border-radius: 7px;
+            color: white;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #3b82f6;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .flash {
+            background: #7f1d1d;
+            color: #fecaca;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .captcha {
+            background: #101827;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 12px;
+            color: #93c5fd;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .footer {
+            text-align: center;
+            color: #8998ac;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="auth-container">
+
+    <div class="logo">✦ Tharun AI</div>
+    <p class="subtitle">Your personal AI assistant</p>
+
+    <div class="tabs">
+        <button type="button" id="login-tab"
+                class="active" onclick="showLogin()">
+            Login
+        </button>
+
+        <button type="button" id="signup-tab"
+                onclick="showSignup()">
+            Sign Up
+        </button>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- LOGIN FORM -->
+
+    <form id="login-form" action="{{ url_for('login') }}"
+          method="POST">
+
+        <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" name="email"
+                   placeholder="Enter your email"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password"
+                   placeholder="Enter your password"
+                   required>
+        </div>
+
+        <button type="submit" class="submit-btn">
+            Login to Tharun AI
+        </button>
+
+    </form>
+
+    <!-- SIGNUP FORM -->
+
+    <form id="signup-form"
+          action="{{ url_for('signup') }}"
+          method="POST"
+          class="hidden">
+
+        <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" name="email"
+                   placeholder="Enter your email"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Create Password</label>
+            <input type="password" name="password"
+                   placeholder="Minimum 8 characters"
+                   minlength="8"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password"
+                   name="confirm_password"
+                   placeholder="Confirm your password"
+                   minlength="8"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Security Verification</label>
+
+            <div class="captcha">
+                Solve this: {{ captcha }} = ?
+            </div>
+
+            <input type="number"
+                   name="captcha"
+                   placeholder="Enter answer"
+                   required>
+        </div>
+
+        <button type="submit" class="submit-btn">
+            Create Account
+        </button>
+
+    </form>
+
+    <div class="footer">
+        © 2026 Tharun AI. All rights reserved.
+    </div>
+
+</div>
+
+<script>
+    function showLogin() {
+        document.getElementById("login-form")
+            .classList.remove("hidden");
+
+        document.getElementById("signup-form")
+            .classList.add("hidden");
+
+        document.getElementById("login-tab")
+            .classList.add("active");
+
+        document.getElementById("signup-tab")
+            .classList.remove("active");
+    }
+
+    function showSignup() {
+        document.getElementById("signup-form")
+            .classList.remove("hidden");
+
+        document.getElementById("login-form")
+            .classList.add("hidden");
+
+        document.getElementById("signup-tab")
+            .classList.add("active");
+
+        document.getElementById("login-tab")
+            .classList.remove("active");
+    }
+</script>
+
+</body>
+</html>
