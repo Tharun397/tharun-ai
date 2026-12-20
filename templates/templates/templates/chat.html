@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tharun AI - Assistant</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #101827;
+            color: white;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        .header {
+            padding: 18px 25px;
+            background: #1c2738;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h2 {
+            color: #60a5fa;
+            margin: 0;
+        }
+
+        .logout {
+            color: white;
+            background: #dc2626;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 15px;
+        }
+
+        .welcome {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            color: #60a5fa;
+        }
+
+        .chat-box {
+            height: 55vh;
+            min-height: 350px;
+            overflow-y: auto;
+            background: #1c2738;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            padding: 12px 15px;
+            margin: 12px 0;
+            border-radius: 10px;
+            max-width: 85%;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .user-message {
+            background: #2563eb;
+            margin-left: auto;
+        }
+
+        .ai-message {
+            background: #37465c;
+            margin-right: auto;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-area input {
+            flex: 1;
+            min-width: 0;
+            padding: 15px;
+            border: 1px solid #37465c;
+            background: #1c2738;
+            color: white;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .input-area button {
+            padding: 12px 22px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .input-area button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .status {
+            color: #93c5fd;
+            font-size: 13px;
+            margin: 12px 0;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                margin: 10px auto;
+            }
+
+            .header {
+                padding: 15px;
+            }
+
+            .input-area button {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <h2>✦ Tharun AI</h2>
+    <a href="{{ url_for('logout') }}" class="logout">
+        Logout
+    </a>
+</header>
+
+<main class="container">
+
+    <section class="welcome">
+        <h1>Welcome to Tharun AI</h1>
+        <p>Your personal AI assistant. Ask me anything!</p>
+    </section>
+
+    <div class="chat-box" id="chat-box"
+         aria-live="polite">
+
+        <div class="message ai-message">
+            Hello! Welcome to Tharun AI.
+            How can I help you today?
+        </div>
+
+    </div>
+
+    <p class="status" id="status"></p>
+
+    <form class="input-area" id="chat-form">
+        <input
+            type="text"
+            id="user-input"
+            placeholder="Type your message..."
+            autocomplete="off"
+            required
+        >
+
+        <button type="submit" id="send-btn">
+            Send
+        </button>
+    </form>
+
+</main>
+
+<script>
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("user-input");
+    const chatBox = document.getElementById("chat-box");
+    const statusText = document.getElementById("status");
+    const sendBtn = document.getElementById("send-btn");
+
+    function addMessage(message, type) {
+        const div = document.createElement("div");
+        div.className = "message " + type;
+        div.textContent = message;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const message = input.value.trim();
+
+        if (!message) return;
+
+        addMessage(message, "user-message");
+
+        input.value = "";
+        sendBtn.disabled = true;
+        statusText.textContent = "Tharun AI is thinking...";
+
+        try {
+            const response = await fetch("/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: message
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Server error");
+            }
+
+            addMessage(
+                data.reply || "No response received.",
+                "ai-message"
+            );
+
+        } catch (error) {
+            addMessage(
+                "Unable to connect: " + error.message,
+                "ai-message"
+            );
+        } finally {
+            statusText.textContent = "";
+            sendBtn.disabled = false;
+            input.focus();
+        }
+    });
+</script>
+
+</body>
+</html>
